@@ -47,7 +47,7 @@ CI runs on every push to `develop` and `main` and on every pull request.
 | Job | What it checks |
 |---|---|
 | Check & Lint | `cargo fmt --check`, `cargo clippy -D warnings` with `cognitive_complexity` (threshold 35, `clippy.toml`) |
-| Package, docs & MSRV | `cargo doc` with warnings as errors, `cargo publish --dry-run`, `cargo check` on MSRV Rust 1.94 |
+| Package, docs & MSRV | `cargo doc` with warnings as errors, `cargo publish --dry-run`, `cargo check` on MSRV Rust 1.95 |
 | Security audit | `cargo audit`, `cargo-deny` for licenses, sources, and advisories |
 | Secrets scan | `gitleaks` over the full git history (the same scan runs as a pre-commit hook after `just hooks`) |
 | Unit tests | unit tests and the SQLite integration suite (in memory) |

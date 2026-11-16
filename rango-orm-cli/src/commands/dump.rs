@@ -221,7 +221,9 @@ pub async fn restore(database_url: &str, input: &str, migrations_dir: &str) -> R
                 }
                 sql.push('\n');
                 sql.push_str(tracking_table_ddl(backend));
-                sql.push(';');
+                if !sql.trim_end().ends_with(';') {
+                    sql.push(';');
+                }
                 for name in &names {
                     // Bound at insert time like every other value.
                     rows.push(serde_json::Map::from_iter([
@@ -264,6 +266,7 @@ fn backend_name(backend: BackendKind) -> &'static str {
     match backend {
         BackendKind::Sqlite => "sqlite",
         BackendKind::Mysql => "mysql",
+        BackendKind::Surreal => "surrealdb",
         _ => "postgres",
     }
 }
@@ -282,11 +285,14 @@ fn migrations_to_record(dump: &Dump, target: BackendKind, dir: &str) -> Result<R
     if dump.backend == backend_name(target) {
         return Ok(Recorded::FromDump);
     }
-    let files: Vec<String> = crate::commands::migrate::collect_migration_files(dir)
-        .unwrap_or_default()
-        .iter()
-        .filter_map(|p| Some(p.file_name()?.to_string_lossy().into_owned()))
-        .collect();
+    let files: Vec<String> = crate::commands::migrate::collect_migration_files(
+        dir,
+        crate::commands::migrate::migration_extension(target),
+    )
+    .unwrap_or_default()
+    .iter()
+    .filter_map(|p| Some(p.file_name()?.to_string_lossy().into_owned()))
+    .collect();
     let (Some(dump_snapshot), false) = (&dump.schema, files.is_empty()) else {
         return Ok(Recorded::None);
     };

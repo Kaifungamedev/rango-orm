@@ -3,4 +3,20 @@
 # sqlx-mysql only uses rsa to *encrypt* the password with the server's public key
 # (caching_sha2_password over a non-TLS connection). No private-key operation, so
 # the attack does not apply. No fixed rsa release exists yet; re-check on sqlx bumps.
-ignore = ["RUSTSEC-2023-0071"]
+ignore = [
+    "RUSTSEC-2023-0071",
+    # Re-check the SurrealDB entries below on every SurrealDB bump.
+    # chrono unmaintained (no known vulnerability): the SurrealDB SDK's own date types are
+    # chrono, so it stays in the tree with the opt-in `surrealdb` features (Rango is on `time`).
+    "RUSTSEC-2026-0543",
+    # bincode unmaintained (no known vulnerability), via surrealmx: embedded SurrealDB
+    # engine only (opt-in `surrealdb-mem`).
+    "RUSTSEC-2025-0141",
+    # curve25519-dalek AVX-512 scalar multiplication bug, via ed25519-dalek / jsonwebtoken
+    # inside the embedded SurrealDB engine (opt-in `surrealdb-mem`); no fixed 4.x release.
+    "RUSTSEC-2026-0620",
+    # crypto-bigint timing variability, via elliptic-curve 0.13 / jsonwebtoken inside the
+    # SurrealDB engine (opt-in `surrealdb` features); elliptic-curve 0.13 cannot take 0.7.6.
+    # (cargo-deny no longer matches it on the resolved graph; cargo-audit still does.)
+    "RUSTSEC-2026-0387",
+]

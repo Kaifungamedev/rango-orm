@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Feat: SurrealDB 4 backend, `rango-orm-surrealdb`, opt-in (`rango-orm` features `surrealdb` / `surrealdb-mem`, `rango-orm-cli` feature `surrealdb`). The SurrealDB SDK is BUSL-1.1, so no default build links it. Models are `SCHEMAFULL` tables, the PK is the record key (auto-increment keys from a sequence), a `ForeignKey` is a `record<t>` link with `REFERENCE ON DELETE` and an existence check, M2M pivots are tables of two links. CRUD, `get_or_create` / `update_or_create`, bulk ops, the full query builder (SQL NULL semantics kept), `select_related` / `prefetch_related`, subqueries, aggregates, `values`, `select_as`, `explain_analyze` (`EXPLAIN FULL`), M2M, `atomic` / `atomic_retry`, raw SurrealQL, typed errors, `SurrealQueryExt` (`json_path_eq`, `contains`). URLs: `surrealdb://` (wss for remote hosts, ws on loopback), `surrealdb+ws|wss|http|https://`, `surrealdb+mem://`.
+- Feat: the 0.3 – 0.5 query features on SurrealDB too: `filter().set(..).update()` / `filter().delete()`, `group_by` / `group_by_date` / `annotate_*` / `having` / `aggregate()`, `raw_values`, `stream()` (no server-side cursor: one response, decoded row by row), `M2M::add_many` / `add_pairs`. Dates and times are `time` types, converted at the SDK boundary (the SDK's own types are chrono). Vector columns stay PostgreSQL-only.
+- Feat: `rango makemigrations` writes SurrealQL (`.surql`) for `backend = "surrealdb"`; `rango migrate`, `export`, `import`, `dump`, `restore`, `backup` work against SurrealDB with the same Rango JSON as the SQL backends.
+- MSRV: Rust 1.95 (was 1.94), required by the SurrealDB 4 SDK (`std::hint::cold_path`, sysinfo 0.39).
+- Internal: `Dialect::Surreal`, `BackendKind::Surreal` (new enum variants), `quote_ident_surreal`, `rango_orm_core::surreal_schema`.
+
 ## 0.5.0 (2026-11-22)
 
 - Breaking: dates and times use the `time` crate instead of `chrono`, which is unmaintained (RUSTSEC-2026-0543). `FieldDateTime` wraps `time::OffsetDateTime` (UTC), `FieldDate` wraps `time::Date`, `FieldTime` wraps `time::Time`; the same types appear in `SqlValue`, the `RangoRow` getters and `min`/`max`. Replace `chrono` with `time` in your `Cargo.toml`; `FieldDateTime::now()` is unchanged. Stored data needs no migration: SQLite keeps the same text format, and JSON stays RFC 3339 / `YYYY-MM-DD` / `HH:MM:SS`.
